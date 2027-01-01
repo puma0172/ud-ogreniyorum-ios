@@ -1,0 +1,45 @@
+# iPhone uygulamasını GitHub'ın bulut Mac'inde derler.
+# Şimdilik imzasız simülatör derlemesi: projenin hatasız derlendiğini doğrular.
+# Apple geliştirici hesabı gelince imzalı derleme ve TestFlight adımı eklenecek.
+name: iPhone derlemesi
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: En yeni Xcode'u seç
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          echo "Seçilen: $X"
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Web dosyalarını iOS projesine aktar
+        run: npx cap sync ios
+
+      - name: Derle (simülatör, imzasız)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UdOgreniyorum-simulator
+          path: build/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 14

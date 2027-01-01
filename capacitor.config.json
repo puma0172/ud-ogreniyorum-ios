@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.puma0172.udogreniyorum",
+  "appName": "Ud Öğreniyorum",
+  "webDir": "www",
+  "backgroundColor": "#2a160d",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2a160d",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  }
+}
