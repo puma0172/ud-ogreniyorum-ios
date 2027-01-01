@@ -10,7 +10,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # macos-latest (arm64) kuyruğu kapasite yüzünden iş almadı; Intel Mac kullanılıyor
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
