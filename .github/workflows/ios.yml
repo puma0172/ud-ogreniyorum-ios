@@ -1,5 +1,5 @@
 # iPhone uygulamasını GitHub'ın bulut Mac'inde derler.
-# Şimdilik imzasız simülatör derlemesi: projenin hatasız derlendiğini doğrular.
+# İmzasız simülatör derlemesi + iPhone için imzasız .ipa (Sideloadly ile kurulur).
 # Apple geliştirici hesabı gelince imzalı derleme ve TestFlight adımı eklenecek.
 name: iPhone derlemesi
 
@@ -44,3 +44,23 @@ jobs:
           name: UdOgreniyorum-simulator
           path: build/Build/Products/Debug-iphonesimulator/App.app
           retention-days: 14
+
+      - name: Derle (gerçek iPhone, imzasız)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" build
+
+      - name: .ipa paketle
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry UdOgreniyorum.ipa Payload
+          ls -lh UdOgreniyorum.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UdOgreniyorum-ipa
+          path: UdOgreniyorum.ipa
+          retention-days: 30
